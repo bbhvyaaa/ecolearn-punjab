@@ -1,0 +1,615 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>EcoLearn Punjab - Environmental Learning Platform</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body class="gradient-bg min-h-screen text-white">
+
+    <!-- Notification System -->
+    <div id="notification" class="notification">
+        <div class="bg-green-500 text-white px-6 py-3 rounded-lg shadow-lg">
+            <div class="flex items-center space-x-2">
+                <span id="notificationIcon">🎉</span>
+                <span id="notificationText">Welcome to EcoLearn Punjab!</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Achievement Modal -->
+    <div id="achievementModal" class="modal">
+        <div class="bg-slate-800 rounded-2xl p-8 max-w-md mx-4 text-center achievement-badge">
+            <div class="text-6xl mb-4" id="achievementIcon">🏆</div>
+            <h3 class="text-2xl font-bold text-yellow-400 mb-2" id="achievementTitle">Achievement Unlocked!</h3>
+            <p class="text-gray-300 mb-4" id="achievementDesc">You've earned your first points!</p>
+            <div class="text-green-400 font-bold text-xl mb-4" id="achievementReward">+50 EcoCash</div>
+            <button onclick="closeAchievement()" class="bg-green-500 hover:bg-green-600 px-6 py-2 rounded-lg">Awesome!</button>
+        </div>
+    </div>
+
+    <!-- Tree Planting Guide Modal -->
+    <div id="treePlantingModal" class="modal">
+        <div class="bg-slate-800 rounded-2xl p-8 max-w-4xl mx-4 max-h-[90vh] overflow-y-auto">
+            <div class="flex justify-between items-center mb-6">
+                <h3 class="text-3xl font-bold text-green-400">🌳 Tree Planting Guide for Punjab</h3>
+                <button onclick="closeTreePlantingGuide()" class="text-gray-400 hover:text-white text-2xl">×</button>
+            </div>
+
+            <!-- Location & Soil Selector -->
+            <div class="bg-slate-700/50 rounded-xl p-6 mb-6">
+                <h4 class="text-xl font-semibold text-blue-400 mb-4">📍 Step 1: Select Your Location & Soil Type</h4>
+                <div class="grid md:grid-cols-2 gap-4 mb-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">District in Punjab:</label>
+                        <select id="districtSelect" class="w-full bg-slate-600 text-white p-3 rounded-lg" onchange="updateTreeRecommendations()">
+                            <option value="">Select District</option>
+                            <option value="amritsar">Amritsar</option>
+                            <option value="ludhiana">Ludhiana</option>
+                            <option value="jalandhar">Jalandhar</option>
+                            <option value="patiala">Patiala</option>
+                            <option value="bathinda">Bathinda</option>
+                            <option value="mohali">Mohali</option>
+                            <option value="firozpur">Firozpur</option>
+                            <option value="gurdaspur">Gurdaspur</option>
+                            <option value="hoshiarpur">Hoshiarpur</option>
+                            <option value="kapurthala">Kapurthala</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Soil Type:</label>
+                        <select id="soilSelect" class="w-full bg-slate-600 text-white p-3 rounded-lg" onchange="updateTreeRecommendations()">
+                            <option value="">Select Soil Type</option>
+                            <option value="alluvial">Alluvial Soil (River areas)</option>
+                            <option value="sandy">Sandy Soil (Desert areas)</option>
+                            <option value="clay">Clay Soil (Heavy soil)</option>
+                            <option value="loamy">Loamy Soil (Mixed soil)</option>
+                            <option value="saline">Saline Soil (Salt-affected)</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Planting Season:</label>
+                        <select id="seasonSelect" class="w-full bg-slate-600 text-white p-3 rounded-lg" onchange="updateTreeRecommendations()">
+                            <option value="monsoon">Monsoon (July–September)</option>
+                            <option value="winter">Winter (October–February)</option>
+                            <option value="spring">Spring (March–May)</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-sm font-medium text-gray-300 mb-2">Available Space:</label>
+                        <select id="spaceSelect" class="w-full bg-slate-600 text-white p-3 rounded-lg" onchange="updateTreeRecommendations()">
+                            <option value="small">Small (Home garden)</option>
+                            <option value="medium">Medium (School/Community)</option>
+                            <option value="large">Large (Farm/Open area)</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Tree Recommendations Output -->
+            <div id="treeRecommendations" class="bg-slate-700/50 rounded-xl p-6 mb-6">
+                <h4 class="text-xl font-semibold text-green-400 mb-4">🌱 Recommended Trees for Your Location</h4>
+                <div id="recommendedTreesList">
+                    <p class="text-gray-400">Please select your location and soil type to see personalized tree recommendations.</p>
+                </div>
+            </div>
+
+            <!-- Growing Process Steps -->
+            <div class="bg-slate-700/50 rounded-xl p-6 mb-6">
+                <h4 class="text-xl font-semibold text-yellow-400 mb-4">📋 Complete Tree Growing Process</h4>
+                <div class="space-y-6">
+                    <div class="border-l-4 border-green-500 pl-4">
+                        <h5 class="font-semibold text-green-400 mb-2">Step 1: Site Selection & Preparation</h5>
+                        <ul class="text-gray-300 text-sm space-y-1">
+                            <li>• Choose a location with 6–8 hours of daily sunlight</li>
+                            <li>• Ensure proper drainage to prevent waterlogging</li>
+                            <li>• Check for underground utilities before digging</li>
+                            <li>• Test soil pH (ideal: 6.0–7.5 for most trees)</li>
+                        </ul>
+                    </div>
+                    <div class="border-l-4 border-blue-500 pl-4">
+                        <h5 class="font-semibold text-blue-400 mb-2">Step 2: Soil Preparation</h5>
+                        <ul class="text-gray-300 text-sm space-y-1">
+                            <li>• Dig a hole 2–3 times wider than the root ball</li>
+                            <li>• Mix native soil with compost (30% compost, 70% native)</li>
+                            <li>• Add organic matter like cow dung or leaf compost</li>
+                        </ul>
+                    </div>
+                    <div class="border-l-4 border-purple-500 pl-4">
+                        <h5 class="font-semibold text-purple-400 mb-2">Step 3: Planting</h5>
+                        <ul class="text-gray-300 text-sm space-y-1">
+                            <li>• Remove sapling from container carefully</li>
+                            <li>• Place at ground level — not too deep</li>
+                            <li>• Water thoroughly, add 2–3 inch mulch layer</li>
+                        </ul>
+                    </div>
+                    <div class="border-l-4 border-yellow-500 pl-4">
+                        <h5 class="font-semibold text-yellow-400 mb-2">Step 4: Initial Care (First 3 months)</h5>
+                        <ul class="text-gray-300 text-sm space-y-1">
+                            <li>• Water daily for first 2 weeks, then every 2–3 days</li>
+                            <li>• Protect from strong winds and animals</li>
+                            <li>• Avoid fertilizing immediately after planting</li>
+                        </ul>
+                    </div>
+                    <div class="border-l-4 border-red-500 pl-4">
+                        <h5 class="font-semibold text-red-400 mb-2">Step 5: Long-term Care</h5>
+                        <ul class="text-gray-300 text-sm space-y-1">
+                            <li>• Deep water once/twice weekly depending on season</li>
+                            <li>• Prune dead or damaged branches annually</li>
+                            <li>• Apply organic fertilizer and maintain mulch</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Seasonal Calendar -->
+            <div class="bg-slate-700/50 rounded-xl p-6 mb-6">
+                <h4 class="text-xl font-semibold text-orange-400 mb-4">📅 Seasonal Care Calendar for Punjab</h4>
+                <div class="grid md:grid-cols-2 gap-4">
+                    <div class="bg-slate-600/50 rounded-lg p-4">
+                        <h5 class="font-semibold text-green-400 mb-2">🌧️ Monsoon (July–Sept)</h5>
+                        <ul class="text-gray-300 text-sm space-y-1">
+                            <li>• Best time for planting most trees</li>
+                            <li>• Reduce watering, watch for fungal diseases</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-600/50 rounded-lg p-4">
+                        <h5 class="font-semibold text-blue-400 mb-2">❄️ Winter (Oct–Feb)</h5>
+                        <ul class="text-gray-300 text-sm space-y-1">
+                            <li>• Good for deciduous trees</li>
+                            <li>• Protect young trees from frost</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-600/50 rounded-lg p-4">
+                        <h5 class="font-semibold text-yellow-400 mb-2">🌸 Spring (Mar–May)</h5>
+                        <ul class="text-gray-300 text-sm space-y-1">
+                            <li>• Apply organic fertilizer</li>
+                            <li>• Monitor for pest activity</li>
+                        </ul>
+                    </div>
+                    <div class="bg-slate-600/50 rounded-lg p-4">
+                        <h5 class="font-semibold text-red-400 mb-2">☀️ Summer (May–July)</h5>
+                        <ul class="text-gray-300 text-sm space-y-1">
+                            <li>• Water early morning or evening</li>
+                            <li>• Maintain thick mulch layer</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+
+            <div class="flex flex-col sm:flex-row gap-4">
+                <button onclick="startTreePlantingTask()" class="flex-1 bg-green-500 hover:bg-green-600 py-3 px-6 rounded-lg font-semibold">🌱 Start My Tree Planting Task</button>
+                <button onclick="closeTreePlantingGuide()" class="flex-1 bg-gray-500 hover:bg-gray-600 py-3 px-6 rounded-lg font-semibold">Close Guide</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Navigation -->
+    <nav class="bg-slate-900/80 backdrop-blur-md border-b border-green-500/20 sticky top-0 z-50">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-center h-16">
+                <div class="flex items-center space-x-3">
+                    <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center sparkle">
+                        <span class="text-xl">🌱</span>
+                    </div>
+                    <h1 class="text-xl font-bold text-green-400">EcoLearn Punjab</h1>
+                </div>
+                <div class="hidden md:flex space-x-6">
+                    <a href="#" class="text-gray-300 hover:text-green-400 transition-colors" data-key="nav-home">Home</a>
+                    <a href="#levels" class="text-gray-300 hover:text-green-400 transition-colors" data-key="nav-levels">Levels</a>
+                    <a href="#leaderboard" class="text-gray-300 hover:text-green-400 transition-colors" data-key="nav-leaderboard">Leaderboard</a>
+                    <a href="#ecostore" class="text-gray-300 hover:text-green-400 transition-colors" data-key="nav-ecostore">EcoStore</a>
+                    <a href="#" onclick="showQuiz()" class="text-gray-300 hover:text-green-400 transition-colors" data-key="nav-quiz">Daily Quiz</a>
+                </div>
+                <div class="flex items-center space-x-4">
+                    <select id="languageSelector" class="bg-slate-800 border border-green-500/30 text-green-400 px-3 py-2 rounded-lg text-sm font-medium cursor-pointer hover:bg-slate-700 transition-colors">
+                        <option value="en">🇬🇧 English</option>
+                        <option value="pa">🇮🇳 ਪੰਜਾਬੀ</option>
+                        <option value="hi">🇮🇳 हिंदी</option>
+                    </select>
+                    <div class="bg-green-500/20 px-3 py-1 rounded-full pulse-green">
+                        <span class="text-green-400 font-semibold">💰 ₹<span id="ecocashAmount">84.50</span> EcoCash</span>
+                    </div>
+                    <div class="bg-yellow-500/20 px-3 py-1 rounded-full">
+                        <span class="text-yellow-400 font-semibold">🔥 <span id="streakCount">7</span> Day Streak</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Hero Section -->
+    <section class="relative py-20 px-4">
+        <div class="max-w-6xl mx-auto text-center">
+            <div class="floating mb-8">
+                <div class="w-24 h-24 bg-green-500/20 rounded-full flex items-center justify-center mx-auto eco-glow">
+                    <span class="text-4xl">🌍</span>
+                </div>
+            </div>
+            <h1 class="text-5xl md:text-6xl font-bold mb-6 bg-gradient-to-r from-green-400 to-blue-400 bg-clip-text text-transparent" data-key="hero-title">
+                Save Punjab's Environment
+            </h1>
+            <p class="text-xl text-gray-300 mb-8 max-w-3xl mx-auto" data-key="hero-subtitle">
+                Join thousands of students across Punjab in our gamified environmental learning platform. Complete tasks, earn EcoCash, and make a real difference!
+            </p>
+            <div class="flex flex-col sm:flex-row gap-4 justify-center">
+                <button class="bg-green-500 hover:bg-green-600 px-8 py-4 rounded-xl font-semibold text-lg transition-all pulse-green" data-key="enroll-school">
+                    🏫 Enroll Your School
+                </button>
+                <button class="bg-slate-800 hover:bg-slate-700 border border-green-500/30 px-8 py-4 rounded-xl font-semibold text-lg transition-all" data-key="create-profile">
+                    👤 Create Student Profile
+                </button>
+            </div>
+        </div>
+    </section>
+
+    <!-- Dashboard -->
+    <section class="py-16 px-4" id="dashboard">
+        <div class="max-w-6xl mx-auto">
+            <div class="bg-slate-800/50 backdrop-blur-md rounded-2xl p-8 border border-green-500/20">
+                <div class="flex flex-col lg:flex-row justify-between items-start lg:items-center mb-8">
+                    <div>
+                        <h2 class="text-3xl font-bold text-green-400 mb-2" data-key="level1-title">Level 1: Getting Started</h2>
+                        <p class="text-gray-300" data-key="level1-subtitle">Complete basic environmental tasks to unlock Level 2</p>
+                    </div>
+                    <div class="flex flex-col sm:flex-row gap-4 mt-4 lg:mt-0">
+                        <div class="bg-green-500/20 px-4 py-2 rounded-lg text-center card-hover">
+                            <div class="text-2xl font-bold text-green-400" id="totalPoints">8,450</div>
+                            <div class="text-sm text-gray-300">Total Points</div>
+                        </div>
+                        <div class="bg-blue-500/20 px-4 py-2 rounded-lg text-center card-hover">
+                            <div class="text-2xl font-bold text-blue-400" id="dayStreak">7</div>
+                            <div class="text-sm text-gray-300">Day Streak</div>
+                        </div>
+                        <div class="bg-yellow-500/20 px-4 py-2 rounded-lg text-center card-hover">
+                            <div class="text-2xl font-bold text-yellow-400">₹<span id="dashboardEcocash">84.50</span></div>
+                            <div class="text-sm text-gray-300">EcoCash</div>
+                        </div>
+                        <div class="bg-emerald-500/20 px-4 py-2 rounded-lg text-center pulse-green card-hover">
+                            <div class="text-2xl font-bold text-emerald-400" id="treesPlanted">0</div>
+                            <div class="text-sm text-gray-300">Trees Planted</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Progress Bars -->
+                <div class="mb-8 space-y-6">
+                    <div>
+                        <div class="flex justify-between text-sm text-gray-300 mb-2">
+                            <span>Progress to Level 2</span>
+                            <span><span id="currentProgress">8,450</span>/10,000 points</span>
+                        </div>
+                        <div class="w-full bg-slate-700 rounded-full h-3 overflow-hidden">
+                            <div class="progress-bar h-3 rounded-full transition-all duration-1000" style="width: 84.5%" id="levelProgress"></div>
+                        </div>
+                    </div>
+                    <div class="bg-emerald-500/10 border border-emerald-500/30 rounded-xl p-4 card-hover">
+                        <div class="flex items-center justify-between mb-3">
+                            <div class="flex items-center space-x-2">
+                                <span class="text-2xl sparkle">🌳</span>
+                                <span class="font-semibold text-emerald-400">Real Tree Planting Impact</span>
+                            </div>
+                            <span class="bg-emerald-500/20 text-emerald-400 px-3 py-1 rounded-full text-sm font-medium">NGO Partnership</span>
+                        </div>
+                        <div class="flex justify-between text-sm text-gray-300 mb-2">
+                            <span>Progress to next real tree planted by NGO</span>
+                            <span><span id="treeProgress">8,450</span>/10,000 points</span>
+                        </div>
+                        <div class="w-full bg-slate-700 rounded-full h-4 overflow-hidden">
+                            <div class="bg-gradient-to-r from-emerald-400 to-green-500 h-4 rounded-full flex items-center justify-end pr-2 transition-all duration-1000" style="width: 84.5%" id="treeProgressBar">
+                                <span class="text-xs font-bold text-white">1,550 points to go!</span>
+                            </div>
+                        </div>
+                        <p class="text-xs text-gray-400 mt-2">Every 10,000 points = 1 real tree planted in Punjab by our NGO partners</p>
+                    </div>
+                </div>
+
+                <!-- Tasks -->
+                <div class="grid md:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <div class="bg-slate-700/50 rounded-xl p-6 card-hover border border-green-500/10" onclick="startTask('water')">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-2xl sparkle">💧</span>
+                            <span class="bg-green-500/20 text-green-400 px-2 py-1 rounded text-sm">50 pts</span>
+                        </div>
+                        <h3 class="font-semibold mb-2">Water a Plant</h3>
+                        <p class="text-gray-400 text-sm mb-4">Record yourself watering a plant and learn about plant care</p>
+                        <div class="mb-4">
+                            <div class="w-full bg-slate-600 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 0%" id="waterProgress"></div>
+                            </div>
+                            <div class="text-xs text-gray-400 mt-1">0/3 completed today</div>
+                        </div>
+                        <button class="w-full bg-green-500 hover:bg-green-600 py-2 rounded-lg font-medium transition-colors">📹 Upload Video</button>
+                    </div>
+
+                    <div class="bg-slate-700/50 rounded-xl p-6 card-hover border border-green-500/10" onclick="startTask('tree')">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-2xl sparkle">🌱</span>
+                            <span class="bg-green-500/20 text-green-400 px-2 py-1 rounded text-sm">100 pts</span>
+                        </div>
+                        <h3 class="font-semibold mb-2">Plant a Tree</h3>
+                        <p class="text-gray-400 text-sm mb-4">Plant a tree suitable for your location and soil type</p>
+                        <div class="mb-4">
+                            <div class="w-full bg-slate-600 rounded-full h-2">
+                                <div class="bg-green-500 h-2 rounded-full" style="width: 0%" id="treeTaskProgress"></div>
+                            </div>
+                            <div class="text-xs text-gray-400 mt-1">0/1 completed this week</div>
+                        </div>
+                        <button class="w-full bg-green-500 hover:bg-green-600 py-2 rounded-lg font-medium transition-colors mb-2" onclick="openTreePlantingGuide()">🌳 Tree Planting Guide</button>
+                    </div>
+
+                    <div class="bg-slate-700/50 rounded-xl p-6 card-hover border border-yellow-500/10" onclick="startTask('waste')">
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-2xl sparkle">♻️</span>
+                            <span class="bg-yellow-500/20 text-yellow-400 px-2 py-1 rounded text-sm">75 pts</span>
+                        </div>
+                        <h3 class="font-semibold mb-2">Waste Segregation</h3>
+                        <p class="text-gray-400 text-sm mb-4">Demonstrate proper waste segregation at home</p>
+                        <div class="mb-4">
+                            <div class="w-full bg-slate-600 rounded-full h-2">
+                                <div class="bg-yellow-500 h-2 rounded-full" style="width: 33%" id="wasteProgress"></div>
+                            </div>
+                            <div class="text-xs text-gray-400 mt-1">1/3 completed today</div>
+                        </div>
+                        <button class="w-full bg-yellow-500 hover:bg-yellow-600 py-2 rounded-lg font-medium transition-colors">📚 Learn & Do</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Levels -->
+    <section class="py-16 px-4" id="levels">
+        <div class="max-w-6xl mx-auto">
+            <h2 class="text-3xl font-bold text-center mb-12">Your Environmental Journey</h2>
+            <div class="grid md:grid-cols-3 gap-8">
+                <div class="bg-slate-800/50 rounded-2xl p-6 border-2 border-green-500 card-hover">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center mx-auto mb-4 sparkle">
+                            <span class="text-2xl">🌱</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-green-400">Level 1: Basics</h3>
+                        <p class="text-gray-300 text-sm">Foundation Tasks</p>
+                        <div class="mt-4"><div class="bg-green-500/20 text-green-400 px-3 py-1 rounded-full text-xs">✅ Current Level</div></div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center space-x-2"><span class="text-green-400">✅</span><span>Basic environmental tasks</span></div>
+                        <div class="flex items-center space-x-2"><span class="text-green-400">✅</span><span>Video uploads & verification</span></div>
+                        <div class="flex items-center space-x-2"><span class="text-green-400">✅</span><span>EcoCash earning system</span></div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800/50 rounded-2xl p-6 border border-blue-500/30 card-hover cursor-pointer" onclick="enterLevel2()">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-blue-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">🎮</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-blue-400">Level 2: Eco Rush</h3>
+                        <p class="text-gray-300 text-sm">Virtual Environment Building</p>
+                        <div class="mt-4"><span class="bg-blue-500/20 text-blue-400 px-3 py-1 rounded-full text-xs">Click to Enter Game</span></div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center space-x-2"><span class="text-blue-400">🎯</span><span>Build virtual Punjab</span></div>
+                        <div class="flex items-center space-x-2"><span class="text-blue-400">🏆</span><span>Environmental mini-games</span></div>
+                        <div class="flex items-center space-x-2"><span class="text-blue-400">💎</span><span>Premium rewards</span></div>
+                    </div>
+                </div>
+
+                <div class="bg-slate-800/50 rounded-2xl p-6 border border-purple-500/30 card-hover cursor-pointer" onclick="enterLevel3()">
+                    <div class="text-center mb-6">
+                        <div class="w-16 h-16 bg-purple-500/20 rounded-full flex items-center justify-center mx-auto mb-4">
+                            <span class="text-2xl">👥</span>
+                        </div>
+                        <h3 class="text-xl font-bold text-purple-400">Level 3: Communities</h3>
+                        <p class="text-gray-300 text-sm">Group Tasks & NGO Partnership</p>
+                        <div class="mt-4"><span class="bg-purple-500/20 text-purple-400 px-3 py-1 rounded-full text-xs">Unlock at 10,000 pts</span></div>
+                    </div>
+                    <div class="space-y-2 text-sm">
+                        <div class="flex items-center space-x-2"><span class="text-purple-400">🤝</span><span>Team challenges</span></div>
+                        <div class="flex items-center space-x-2"><span class="text-purple-400">🌍</span><span>Real-world impact projects</span></div>
+                        <div class="flex items-center space-x-2"><span class="text-purple-400">🏅</span><span>Leadership badges</span></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Leaderboard -->
+    <section class="py-16 px-4" id="leaderboard">
+        <div class="max-w-6xl mx-auto">
+            <div class="bg-slate-800/50 backdrop-blur-md rounded-2xl p-8 border border-green-500/20">
+                <h2 class="text-3xl font-bold text-center mb-8 text-green-400">🏆 Punjab Leaderboard</h2>
+                <div class="flex justify-center mb-8">
+                    <div class="bg-slate-700/50 rounded-lg p-1">
+                        <button class="px-4 py-2 rounded bg-green-500 text-white" onclick="switchLeaderboard('students')" id="studentsTab">Students</button>
+                        <button class="px-4 py-2 rounded text-gray-400 hover:text-white" onclick="switchLeaderboard('schools')" id="schoolsTab">Schools</button>
+                        <button class="px-4 py-2 rounded text-gray-400 hover:text-white" onclick="switchLeaderboard('districts')" id="districtsTab">Districts</button>
+                    </div>
+                </div>
+                <div class="grid md:grid-cols-2 gap-8" id="leaderboardContent">
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4 text-blue-400">Top Students</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between bg-slate-700/50 p-4 rounded-lg card-hover">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl sparkle">🥇</span>
+                                    <div>
+                                        <div class="font-semibold">Priya Sharma</div>
+                                        <div class="text-sm text-gray-400">DAV College, Chandigarh</div>
+                                        <div class="text-xs text-green-400">🌳 12 trees planted</div>
+                                    </div>
+                                </div>
+                                <div class="text-green-400 font-bold">12,450 pts</div>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-700/50 p-4 rounded-lg card-hover">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">🥈</span>
+                                    <div>
+                                        <div class="font-semibold">Arjun Singh</div>
+                                        <div class="text-sm text-gray-400">Punjab University</div>
+                                        <div class="text-xs text-green-400">🌳 9 trees planted</div>
+                                    </div>
+                                </div>
+                                <div class="text-green-400 font-bold">11,380 pts</div>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-700/50 p-4 rounded-lg card-hover border-2 border-yellow-500/50">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">👤</span>
+                                    <div>
+                                        <div class="font-semibold text-yellow-400">You</div>
+                                        <div class="text-sm text-gray-400">Your School</div>
+                                        <div class="text-xs text-green-400">🌳 0 trees planted</div>
+                                    </div>
+                                </div>
+                                <div class="text-yellow-400 font-bold">8,450 pts</div>
+                            </div>
+                        </div>
+                    </div>
+                    <div>
+                        <h3 class="text-xl font-semibold mb-4 text-purple-400">Top Schools</h3>
+                        <div class="space-y-3">
+                            <div class="flex items-center justify-between bg-slate-700/50 p-4 rounded-lg card-hover">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl sparkle">🏫</span>
+                                    <div>
+                                        <div class="font-semibold">DAV College Chandigarh</div>
+                                        <div class="text-sm text-gray-400">1,247 students</div>
+                                        <div class="text-xs text-green-400">🌳 156 trees planted</div>
+                                    </div>
+                                </div>
+                                <div class="text-purple-400 font-bold">145,670 pts</div>
+                            </div>
+                            <div class="flex items-center justify-between bg-slate-700/50 p-4 rounded-lg card-hover">
+                                <div class="flex items-center space-x-3">
+                                    <span class="text-2xl">🏫</span>
+                                    <div>
+                                        <div class="font-semibold">Punjab University</div>
+                                        <div class="text-sm text-gray-400">2,156 students</div>
+                                        <div class="text-xs text-green-400">🌳 134 trees planted</div>
+                                    </div>
+                                </div>
+                                <div class="text-purple-400 font-bold">143,290 pts</div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- EcoStore -->
+    <section class="py-16 px-4" id="ecostore">
+        <div class="max-w-6xl mx-auto">
+            <div class="text-center mb-12">
+                <h2 class="text-3xl font-bold mb-4">🛒 EcoStore</h2>
+                <p class="text-gray-300">Use your EcoCash to get discounts on eco-friendly products</p>
+            </div>
+            <div class="flex justify-center mb-8">
+                <div class="bg-slate-800/50 rounded-lg p-1">
+                    <button class="px-4 py-2 rounded bg-green-500 text-white" onclick="switchCategory('all')" id="allTab">All Products</button>
+                    <button class="px-4 py-2 rounded text-gray-400 hover:text-white" onclick="switchCategory('bottles')" id="bottlesTab">Bottles</button>
+                    <button class="px-4 py-2 rounded text-gray-400 hover:text-white" onclick="switchCategory('seeds')" id="seedsTab">Seeds</button>
+                    <button class="px-4 py-2 rounded text-gray-400 hover:text-white" onclick="switchCategory('books')" id="booksTab">Books</button>
+                </div>
+            </div>
+            <div class="grid md:grid-cols-3 gap-6" id="storeProducts">
+                <div class="bg-slate-800/50 rounded-xl p-6 card-hover border border-green-500/10" data-category="bottles">
+                    <div class="text-center mb-4"><span class="text-4xl sparkle">🌿</span></div>
+                    <h3 class="font-semibold mb-2">Bamboo Water Bottle</h3>
+                    <div class="flex items-center justify-center mb-4"><span class="text-green-400 font-bold text-xl">₹50 EcoCash</span></div>
+                    <div class="text-xs text-gray-400 text-center mb-4">✅ Eco-friendly ✅ Durable ✅ BPA-free</div>
+                    <button class="w-full bg-green-500 hover:bg-green-600 py-2 rounded-lg font-medium transition-colors" onclick="buyProduct('Bamboo Water Bottle', 50)">Buy with EcoCash</button>
+                </div>
+                <div class="bg-slate-800/50 rounded-xl p-6 card-hover border border-green-500/10" data-category="seeds">
+                    <div class="text-center mb-4"><span class="text-4xl sparkle">🌱</span></div>
+                    <h3 class="font-semibold mb-2">Seed Starter Kit</h3>
+                    <div class="flex items-center justify-center mb-4"><span class="text-green-400 font-bold text-xl">₹75 EcoCash</span></div>
+                    <div class="text-xs text-gray-400 text-center mb-4">✅ 10 seed varieties ✅ Growing guide ✅ Organic</div>
+                    <button class="w-full bg-green-500 hover:bg-green-600 py-2 rounded-lg font-medium transition-colors" onclick="buyProduct('Seed Starter Kit', 75)">Buy with EcoCash</button>
+                </div>
+                <div class="bg-slate-800/50 rounded-xl p-6 card-hover border border-green-500/10" data-category="books">
+                    <div class="text-center mb-4"><span class="text-4xl sparkle">♻️</span></div>
+                    <h3 class="font-semibold mb-2">Recycled Notebook</h3>
+                    <div class="flex items-center justify-center mb-4"><span class="text-green-400 font-bold text-xl">₹25 EcoCash</span></div>
+                    <div class="text-xs text-gray-400 text-center mb-4">✅ 100% recycled ✅ 200 pages ✅ Ruled</div>
+                    <button class="w-full bg-green-500 hover:bg-green-600 py-2 rounded-lg font-medium transition-colors" onclick="buyProduct('Recycled Notebook', 25)">Buy with EcoCash</button>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Daily Quiz -->
+    <section class="py-16 px-4" id="quiz-section" style="display: none;">
+        <div class="max-w-4xl mx-auto">
+            <div class="bg-slate-800/50 backdrop-blur-md rounded-2xl p-8 border border-green-500/20">
+                <h2 class="text-3xl font-bold text-center mb-8 text-green-400">🧠 Daily Environmental Quiz</h2>
+                <div id="quizContent">
+                    <div class="text-center mb-8">
+                        <div class="text-6xl mb-4">🌍</div>
+                        <h3 class="text-xl font-semibold mb-4">Question 1 of 5</h3>
+                        <p class="text-lg mb-6" id="questionText">Which gas is primarily responsible for global warming?</p>
+                        <div class="space-y-3">
+                            <button class="w-full bg-slate-700 hover:bg-slate-600 p-4 rounded-lg text-left transition-colors" onclick="selectAnswer(0)">A) Oxygen</button>
+                            <button class="w-full bg-slate-700 hover:bg-slate-600 p-4 rounded-lg text-left transition-colors" onclick="selectAnswer(1)">B) Carbon Dioxide</button>
+                            <button class="w-full bg-slate-700 hover:bg-slate-600 p-4 rounded-lg text-left transition-colors" onclick="selectAnswer(2)">C) Nitrogen</button>
+                            <button class="w-full bg-slate-700 hover:bg-slate-600 p-4 rounded-lg text-left transition-colors" onclick="selectAnswer(3)">D) Hydrogen</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="bg-slate-900 py-12 px-4 border-t border-green-500/20">
+        <div class="max-w-6xl mx-auto">
+            <div class="grid md:grid-cols-4 gap-8 mb-8">
+                <div>
+                    <div class="flex items-center space-x-3 mb-4">
+                        <div class="w-10 h-10 bg-green-500 rounded-full flex items-center justify-center sparkle"><span class="text-xl">🌱</span></div>
+                        <h3 class="text-xl font-bold text-green-400">EcoLearn Punjab</h3>
+                    </div>
+                    <p class="text-gray-400 mb-4">Making environmental learning fun and rewarding for Punjab's students</p>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4 text-white">Quick Links</h4>
+                    <div class="space-y-2 text-sm">
+                        <a href="#" class="text-gray-400 hover:text-green-400 transition-colors block">About</a>
+                        <a href="#" class="text-gray-400 hover:text-green-400 transition-colors block">How It Works</a>
+                        <a href="#" class="text-gray-400 hover:text-green-400 transition-colors block">NGO Partners</a>
+                        <a href="#" class="text-gray-400 hover:text-green-400 transition-colors block">Success Stories</a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4 text-white">Support</h4>
+                    <div class="space-y-2 text-sm">
+                        <a href="#" class="text-gray-400 hover:text-green-400 transition-colors block">Contact</a>
+                        <a href="#" class="text-gray-400 hover:text-green-400 transition-colors block">Help Center</a>
+                        <a href="#" class="text-gray-400 hover:text-green-400 transition-colors block">Privacy</a>
+                        <a href="#" class="text-gray-400 hover:text-green-400 transition-colors block">Terms</a>
+                    </div>
+                </div>
+                <div>
+                    <h4 class="font-semibold mb-4 text-white">Newsletter</h4>
+                    <p class="text-gray-400 text-sm mb-4">Get weekly environmental tips and platform updates</p>
+                    <div class="flex">
+                        <input type="email" placeholder="Enter email" class="bg-slate-800 border border-slate-600 px-3 py-2 rounded-l-lg flex-1 text-sm">
+                        <button class="bg-green-500 hover:bg-green-600 px-4 py-2 rounded-r-lg text-sm font-medium">Subscribe</button>
+                    </div>
+                </div>
+            </div>
+            <div class="border-t border-slate-700 pt-8 text-center text-gray-400 text-sm">
+                <p>&copy; 2024 EcoLearn Punjab. All rights reserved. Made with 💚 for Punjab's environment.</p>
+            </div>
+        </div>
+    </footer>
+
+    <script src="translations.js"></script>
+    <script src="game.js"></script>
+    <script src="main.js"></script>
+</body>
+</html>
